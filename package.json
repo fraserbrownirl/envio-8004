@@ -1,0 +1,24 @@
+{
+  "name": "erc8004-indexer",
+  "version": "1.0.0",
+  "description": "ERC-8004 Trustless Agents Protocol Indexer",
+  "type": "module",
+  "scripts": {
+    "codegen": "envio codegen",
+    "dev": "envio dev",
+    "start": "envio start",
+    "stop": "envio stop",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "envio": "^2.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

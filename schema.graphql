@@ -1,0 +1,105 @@
+# ERC-8004 Trustless Agents Schema
+
+# Agent entity - ERC-721 token representing an AI agent
+type Agent {
+  id: ID!                    # Format: chainId:agentId
+  agentId: BigInt!
+  chainId: BigInt!
+  owner: String!             # Current owner address (checksummed)
+  agentURI: String           # URI to registration JSON file
+  agentWallet: String        # Agent's designated wallet
+  createdAt: BigInt!         # Block timestamp
+  createdAtBlock: BigInt!
+  updatedAt: BigInt!
+  
+  # Aggregated stats
+  totalFeedback: BigInt!
+  totalValidations: BigInt!
+  
+  # Parsed registration file (optional, fetched via Effect API)
+  name: String
+  description: String
+  active: Boolean
+  
+  # Relations
+  metadata: [AgentMetadata!]! @derivedFrom(field: "agent")
+  feedback: [Feedback!]! @derivedFrom(field: "agent")
+  validationRequests: [ValidationRequest!]! @derivedFrom(field: "agent")
+}
+
+# On-chain metadata key-value pairs
+type AgentMetadata {
+  id: ID!                    # Format: chainId:agentId:key
+  agent: Agent!
+  key: String!
+  value: String!             # Hex-encoded bytes
+  updatedAt: BigInt!
+}
+
+# Feedback from clients on agent performance
+type Feedback {
+  id: ID!                    # Format: chainId:agentId:clientAddress:feedbackIndex
+  agent: Agent!
+  agentId: BigInt!
+  chainId: BigInt!
+  clientAddress: String! @index
+  feedbackIndex: BigInt!
+  score: Int!                # 0-100
+  tag1: String
+  tag2: String
+  endpoint: String
+  feedbackURI: String
+  feedbackHash: String       # bytes32 as hex string
+  isRevoked: Boolean!
+  createdAt: BigInt!
+  createdAtBlock: BigInt!
+  
+  responses: [FeedbackResponse!]! @derivedFrom(field: "feedback")
+}
+
+# Response to feedback
+type FeedbackResponse {
+  id: ID!                    # Format: feedbackId:responder:index
+  feedback: Feedback!
+  responder: String!
+  responseURI: String
+  responseHash: String
+  createdAt: BigInt!
+}
+
+# Validation request for agent work
+type ValidationRequest {
+  id: ID!                    # requestHash
+  agent: Agent!
+  agentId: BigInt!
+  chainId: BigInt!
+  validatorAddress: String! @index
+  requestURI: String!
+  requestHash: String!
+  createdAt: BigInt!
+  createdAtBlock: BigInt!
+  
+  responses: [ValidationResponse!]! @derivedFrom(field: "request")
+}
+
+# Validation response
+type ValidationResponse {
+  id: ID!                    # requestHash
+  request: ValidationRequest!
+  validatorAddress: String!
+  response: Int!             # 0=pending, 1=pass, 2=fail
+  responseURI: String
+  responseHash: String
+  tag: String
+  createdAt: BigInt!
+  updatedAt: BigInt!
+}
+
+# Global statistics
+type GlobalStats {
+  id: ID!                    # "global"
+  totalAgents: BigInt!
+  totalFeedback: BigInt!
+  totalValidations: BigInt!
+  lastUpdated: BigInt!
+}

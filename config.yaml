@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=./node_modules/envio/evm.schema.json
+name: erc8004-indexer
+description: ERC-8004 Trustless Agents Protocol Indexer
+
+# Performance optimizations
+unordered_multichain_mode: true  # Process chains in parallel (recommended)
+preload_handlers: true           # Enable preload optimization (default in envio@2.27+)
+
+# Global contract definitions (reused across networks)
+contracts:
+  - name: IdentityRegistry
+    handler: src/EventHandlers.ts
+    events:
+      - event: "Registered(uint256 indexed agentId, string agentURI, address indexed owner)"
+      - event: "Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"
+      - event: "MetadataSet(uint256 indexed agentId, string indexed indexedMetadataKey, string metadataKey, bytes metadataValue)"
+      - event: "URIUpdated(uint256 indexed agentId, string newURI, address indexed updatedBy)"
+      - event: "AgentWalletSet(uint256 indexed agentId, address indexed newWallet, address indexed setBy)"
+
+  - name: ReputationRegistry
+    handler: src/EventHandlers.ts
+    events:
+      - event: "NewFeedback(uint256 indexed agentId, address indexed clientAddress, uint64 feedbackIndex, uint8 score, string indexed tag1, string tag2, string feedbackURI, string endpoint, bytes32 feedbackHash)"
+      - event: "FeedbackRevoked(uint256 indexed agentId, address indexed clientAddress, uint64 indexed feedbackIndex)"
+      - event: "ResponseAppended(uint256 indexed agentId, address indexed clientAddress, uint64 feedbackIndex, address indexed responder, string responseURI, bytes32 responseHash)"
+
+  - name: ValidationRegistry
+    handler: src/EventHandlers.ts
+    events:
+      - event: "ValidationRequest(address indexed validatorAddress, uint256 indexed agentId, string requestURI, bytes32 indexed requestHash)"
+      - event: "ValidationResponse(address indexed validatorAddress, uint256 indexed agentId, bytes32 indexed requestHash, uint8 response, string responseURI, bytes32 responseHash, string tag)"
+
+# Network-specific deployments
+networks:
+  - id: 11155111  # Ethereum Sepolia
+    start_block: 7200000
+    contracts:
+      - name: IdentityRegistry
+        address: "0xaf8390aeeef89a2d60dcf57462c0478044cfe4a5"
+      - name: ReputationRegistry
+        address: "0xef1f86681807e7f5ce6f7728e8a81e013c51be9f"
+      - name: ValidationRegistry
+        address: "0x19a5b10ce0a9aa4248c726fba99853d4be1da6c7"
+
+  - id: 84532  # Base Sepolia
+    start_block: 0  # HyperSync auto-finds first block
+    contracts:
+      - name: IdentityRegistry
+        address: "0xdc527768082c489e0ee228d24d3cfa290214f387"
+      - name: ReputationRegistry
+        address: "0xd1f3ed781c16d69fb6b2fe3d0d9cb11aa3529fc8"
+      - name: ValidationRegistry
+        address: "0x04a32b8e26455eaba3717d55cc6a3c9a24a6df46"
